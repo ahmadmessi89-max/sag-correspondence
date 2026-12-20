@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_corr_incoming" model="ir.sequence">
+        <field name="name">تسلسل الكتب الواردة</field>
+        <field name="code">x_corr_incoming</field>
+        <field name="prefix">و-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_corr_outgoing" model="ir.sequence">
+        <field name="name">تسلسل الكتب الصادرة</field>
+        <field name="code">x_corr_outgoing</field>
+        <field name="prefix">ص-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_corr_internal" model="ir.sequence">
+        <field name="name">تسلسل المذكرات الداخلية</field>
+        <field name="code">x_corr_internal</field>
+        <field name="prefix">د-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
