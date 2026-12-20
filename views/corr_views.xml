@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Entities Views -->
+    <record id="view_corr_entity_list" model="ir.ui.view">
+        <field name="name">x_corr_entity.list</field>
+        <field name="model">x_corr_entity</field>
+        <field name="arch" type="xml">
+            <list string="الجهات المُصدِرة والمُستقبِلة">
+                <field name="x_name"/>
+                <field name="x_entity_type"/>
+                <field name="x_phone"/>
+                <field name="x_address"/>
+                <field name="x_active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_corr_entity_form" model="ir.ui.view">
+        <field name="name">x_corr_entity.form</field>
+        <field name="model">x_corr_entity</field>
+        <field name="arch" type="xml">
+            <form string="الجهة">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="x_name"/>
+                            <field name="x_entity_type"/>
+                            <field name="x_active"/>
+                        </group>
+                        <group>
+                            <field name="x_phone"/>
+                            <field name="x_address"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="x_notes"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Categories View -->
+    <record id="view_corr_category_list" model="ir.ui.view">
+        <field name="name">x_corr_category.list</field>
+        <field name="model">x_corr_category</field>
+        <field name="arch" type="xml">
+            <list string="تصنيفات الكتب" editable="bottom">
+                <field name="x_name"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Books Views -->
+    <record id="view_corr_book_list" model="ir.ui.view">
+        <field name="name">x_corr_book.list</field>
+        <field name="model">x_corr_book</field>
+        <field name="arch" type="xml">
+            <list string="الكتب الصادرة والواردة" decoration-info="x_state == 'registered'" decoration-warning="x_state == 'forwarded'" decoration-danger="x_is_overdue" decoration-success="x_state in ('viewed', 'done')">
+                <field name="x_registry_number" string="رقم السجل"/>
+                <field name="x_doc_type" widget="badge" decoration-success="x_doc_type == 'incoming'" decoration-info="x_doc_type == 'outgoing'" decoration-warning="x_doc_type == 'internal'"/>
+                <field name="x_book_number"/>
+                <field name="x_book_date"/>
+                <field name="x_subject"/>
+                <field name="x_sender_entity_ids" widget="many2many_tags"/>
+                <field name="x_receiver_entity_ids" widget="many2many_tags"/>
+                <field name="x_department_id"/>
+                <field name="x_courier_name"/>
+                <field name="x_priority" widget="badge" decoration-danger="x_priority in ('urgent', 'very_urgent')"/>
+                <field name="x_is_overdue" column_invisible="True"/>
+                <field name="x_state" widget="badge" decoration-warning="x_state == 'forwarded'" decoration-success="x_state in ('viewed', 'done')" decoration-info="x_state == 'registered'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_corr_book_kanban" model="ir.ui.view">
+        <field name="name">x_corr_book.kanban</field>
+        <field name="model">x_corr_book</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="x_state" class="o_kanban_small_column">
+                <field name="x_state"/>
+                <field name="x_doc_type"/>
+                <field name="x_priority"/>
+                <field name="x_is_overdue"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_content">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong><field name="x_registry_number"/></strong>
+                                <field name="x_doc_type" widget="badge"/>
+                            </div>
+                            <div class="fw-bold mb-1"><field name="x_subject"/></div>
+                            <div class="text-muted small">
+                                <div>كتاب رقم: <field name="x_book_number"/> (<field name="x_book_date"/>)</div>
+                                <div>من: <field name="x_sender_entity_ids"/> | إلى: <field name="x_receiver_entity_ids"/></div>
+                                <div>القسم: <field name="x_department_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_corr_book_form" model="ir.ui.view">
+        <field name="name">x_corr_book.form</field>
+        <field name="model">x_corr_book</field>
+        <field name="arch" type="xml">
+            <form string="كتاب صادر / وارد">
+                <header>
+                    <button name="action_register" string="إكمال التوريد / الصدور" type="object" class="oe_highlight" invisible="x_state != 'draft'"/>
+                    <button name="action_forward" string="تحويل إلى القسم إلكترونياً" type="object" class="oe_highlight" invisible="x_state not in ('draft', 'registered')"/>
+                    <button name="action_view_confirm" string="تأكيد الاطلاع والاستلام" type="object" class="btn-success" invisible="x_state != 'forwarded'"/>
+                    <button name="action_done" string="إنجاز وأرشفة" type="object" class="btn-primary" invisible="x_state not in ('forwarded', 'viewed')"/>
+                    <button name="action_reset_draft" string="إعادة إلى مسودة" type="object" invisible="x_state == 'draft'"/>
+                    <field name="x_state" widget="statusbar" statusbar_visible="draft,registered,forwarded,viewed,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not x_is_overdue">
+                        <strong>تنبيه تأخر:</strong> هذا الكتاب محول للقسم منذ أكثر من 48 ساعة ولم يتم تأكيد الاطلاع عليه بعد.
+                    </div>
+                    <div class="oe_title">
+                        <label for="x_subject" string="موضوع الكتاب"/>
+                        <h1><field name="x_subject" placeholder="أدخل موضوع الكتاب..." readonly="x_state in ('viewed', 'done')"/></h1>
+                        <field name="x_name" readonly="1" class="text-muted"/>
+                        <field name="x_is_overdue" invisible="1"/>
+                    </div>
+                    <group>
+                        <group string="بيانات الكتاب والتوريد">
+                            <field name="x_doc_type" widget="radio" readonly="x_state and x_state != 'draft'"/>
+                            <field name="x_priority" readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_category_id" readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_book_number" readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_book_date" readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_registry_number" placeholder="يُولد تلقائياً عند التوريد..." readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_registry_date" readonly="x_state in ('viewed', 'done')"/>
+                        </group>
+                        <group string="الجهات والتحويل للأقسام">
+                            <field name="x_sender_entity_ids" widget="many2many_tags" placeholder="اختر جهة أو عدة جهات مُصدِرة..." readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_receiver_entity_ids" widget="many2many_tags" placeholder="اختر جهة أو عدة جهات مُستقبِلة..." readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_company_id" options="{'no_create': True}" readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_department_id" options="{'no_create': True}" readonly="x_state in ('viewed', 'done')"/>
+                            <field name="x_cc_department_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="x_assigned_employee_id" options="{'no_create': True}"/>
+                            <field name="x_assigned_user_id" options="{'no_create': True}"/>
+                            <field name="x_courier_name" placeholder="اسم المستلم أو المخول المرسل/المستلم..."/>
+                            <field name="x_forward_date" readonly="1" invisible="not x_forward_date"/>
+                            <field name="x_viewed_by_id" readonly="1" invisible="not x_viewed_by_id"/>
+                            <field name="x_viewed_date" readonly="1" invisible="not x_viewed_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="نسخة الكتاب والمرفقات" name="documents">
+                            <group>
+                                <group string="نسخة الكتاب الأصلية">
+                                    <field name="x_document" widget="binary" filename="x_document_filename"/>
+                                    <field name="x_document_filename" invisible="1"/>
+                                </group>
+                                <group string="المرفقات والأوليات الإضافية">
+                                    <field name="x_attachment_ids" widget="many2many_binary" nolabel="1"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="ملخص المضمون وردود القسم" name="summary">
+                            <group>
+                                <field name="x_summary" placeholder="ملخص مضمون الكتاب..."/>
+                                <field name="x_reply_notes" placeholder="إجراءات وردود القسم المعني..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_corr_book_graph" model="ir.ui.view">
+        <field name="name">x_corr_book.graph</field>
+        <field name="model">x_corr_book</field>
+        <field name="arch" type="xml">
+            <graph string="إحصائيات الكتب الصادرة والواردة" type="bar">
+                <field name="x_book_date" interval="month"/>
+                <field name="x_doc_type"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_corr_book_pivot" model="ir.ui.view">
+        <field name="name">x_corr_book.pivot</field>
+        <field name="model">x_corr_book</field>
+        <field name="arch" type="xml">
+            <pivot string="تحليل الصادرة والواردة">
+                <field name="x_department_id" type="row"/>
+                <field name="x_doc_type" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_corr_book_search" model="ir.ui.view">
+        <field name="name">x_corr_book.search</field>
+        <field name="model">x_corr_book</field>
+        <field name="arch" type="xml">
+            <search string="بحث الكتب">
+                <field name="x_subject"/>
+                <field name="x_book_number"/>
+                <field name="x_registry_number"/>
+                <field name="x_sender_entity_ids"/>
+                <field name="x_receiver_entity_ids"/>
+                <field name="x_department_id"/>
+                <field name="x_courier_name"/>
+                <filter string="الوارد" name="incoming" domain="[('x_doc_type', '=', 'incoming')]"/>
+                <filter string="الصادر" name="outgoing" domain="[('x_doc_type', '=', 'outgoing')]"/>
+                <filter string="بانتظار الاطلاع" name="pending_view" domain="[('x_state', '=', 'forwarded')]"/>
+                <filter string="متأخرة (+48 ساعة)" name="overdue" domain="[('x_is_overdue', '=', True)]"/>
+                <group>
+                    <filter string="نوع الكتاب" name="grp_type" context="{'group_by': 'x_doc_type'}"/>
+                    <filter string="القسم" name="grp_dept" context="{'group_by': 'x_department_id'}"/>
+                    <filter string="الحالة" name="grp_state" context="{'group_by': 'x_state'}"/>
+                    <filter string="تاريخ الكتاب (شهري)" name="grp_month" context="{'group_by': 'x_book_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Report Wizard Form -->
+    <record id="view_corr_report_wizard_form" model="ir.ui.view">
+        <field name="name">x_corr_report_wizard.form</field>
+        <field name="model">x_corr_report_wizard</field>
+        <field name="arch" type="xml">
+            <form string="تقرير الصادرة والواردة">
+                <header>
+                    <button name="action_generate_report" string="📊 عرض التقرير التفاعلي" type="object" class="oe_highlight"/>
+                    <button name="%(action_report_corr_period_pdf)d" string="🖨️ طباعة التقرير (PDF)" type="action" class="btn-secondary" invisible="not x_report_html"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="تحديد الفترة والنوع">
+                            <field name="x_date_from"/>
+                            <field name="x_date_to"/>
+                            <field name="x_doc_type"/>
+                            <field name="x_include_details"/>
+                        </group>
+                        <group string="خيارات تصفية إضافية">
+                            <field name="x_entity_id" options="{'no_create': True}"/>
+                            <field name="x_department_id" options="{'no_create': True}"/>
+                            <field name="x_company_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <div invisible="not x_report_html">
+                        <field name="x_report_html" readonly="1" nolabel="1"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_corr_book_all" model="ir.actions.act_window">
+        <field name="name">كافة الكتب الصادرة والواردة</field>
+        <field name="res_model">x_corr_book</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+    </record>
+    <record id="action_corr_book_in" model="ir.actions.act_window">
+        <field name="name">الكتب الواردة</field>
+        <field name="res_model">x_corr_book</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="domain">[('x_doc_type', '=', 'incoming')]</field>
+        <field name="context">{'default_x_doc_type': 'incoming'}</field>
+    </record>
+    <record id="action_corr_book_out" model="ir.actions.act_window">
+        <field name="name">الكتب الصادرة</field>
+        <field name="res_model">x_corr_book</field>
+        <field name="view_mode">list,kanban,form,graph,pivot</field>
+        <field name="domain">[('x_doc_type', '=', 'outgoing')]</field>
+        <field name="context">{'default_x_doc_type': 'outgoing'}</field>
+    </record>
+    <record id="action_corr_book_my_dept" model="ir.actions.act_window">
+        <field name="name">كتب قسمي (المحولة إلينا)</field>
+        <field name="res_model">x_corr_book</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('x_state', 'in', ['forwarded', 'viewed', 'done']), '|', '|', '|', ('x_assigned_user_id', '=', uid), ('x_department_id.manager_id.user_id', '=', uid), ('x_department_id.member_ids.user_id', '=', uid), ('x_cc_department_ids.member_ids.user_id', '=', uid)]</field>
+    </record>
+    <record id="action_corr_book_dash" model="ir.actions.act_window">
+        <field name="name">لوحة الإحصائيات والرسوم البيانية</field>
+        <field name="res_model">x_corr_book</field>
+        <field name="view_mode">graph,pivot,list</field>
+    </record>
+    <record id="action_corr_report_wizard" model="ir.actions.act_window">
+        <field name="name">تقرير الفترة والجهات (تفاعلي و PDF)</field>
+        <field name="res_model">x_corr_report_wizard</field>
+        <field name="view_mode">form</field>
+    </record>
+    <record id="action_corr_entity" model="ir.actions.act_window">
+        <field name="name">الجهات المُصدِرة والمُستقبِلة</field>
+        <field name="res_model">x_corr_entity</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_corr_category" model="ir.actions.act_window">
+        <field name="name">تصنيفات الكتب</field>
+        <field name="res_model">x_corr_category</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_corr_root" name="الصادرة والواردة" action="action_corr_book_all" sequence="25" web_icon="sag_correspondence,static/description/icon.png"/>
+    <menuitem id="menu_corr_all" name="كافة الكتب" parent="menu_corr_root" action="action_corr_book_all" sequence="10"/>
+    <menuitem id="menu_corr_in" name="الكتب الواردة" parent="menu_corr_root" action="action_corr_book_in" sequence="20"/>
+    <menuitem id="menu_corr_out" name="الكتب الصادرة" parent="menu_corr_root" action="action_corr_book_out" sequence="30"/>
+    <menuitem id="menu_corr_my_dept" name="كتب قسمي (المحولة إلينا)" parent="menu_corr_root" action="action_corr_book_my_dept" sequence="40"/>
+    <menuitem id="menu_corr_dash" name="لوحة الإحصائيات" parent="menu_corr_root" action="action_corr_book_dash" sequence="50"/>
+    <menuitem id="menu_corr_report" name="تقرير الفترة والجهات" parent="menu_corr_root" action="action_corr_report_wizard" sequence="60"/>
+    <menuitem id="menu_corr_config" name="التهيئة" parent="menu_corr_root" sequence="90"/>
+    <menuitem id="menu_corr_entities" name="الجهات المُصدِرة والمُستقبِلة" parent="menu_corr_config" action="action_corr_entity" sequence="10"/>
+    <menuitem id="menu_corr_categories" name="تصنيفات الكتب" parent="menu_corr_config" action="action_corr_category" sequence="20"/>
+</odoo>
