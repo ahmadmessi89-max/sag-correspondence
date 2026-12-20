@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_corr_period_pdf">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="wiz">
+                <div class="page" dir="rtl" style="font-family: Almarai, Tahoma, sans-serif; padding: 12px;">
+                    <div style="text-align: center; border-bottom: 2px solid #1b365d; padding-bottom: 8px; margin-bottom: 12px;">
+                        <h2 style="color: #1b365d; margin: 0;">تقرير الكتب الصادرة والواردة</h2>
+                        <div style="font-size: 13px; color: #475569; margin-top: 4px;">
+                            الفترة من <span t-esc="wiz.x_date_from"/> إلى <span t-esc="wiz.x_date_to"/>
+                        </div>
+                    </div>
+                    <div t-raw="wiz.x_report_html or '&lt;p&gt;يرجى الضغط على عرض التقرير التفاعلي أولاً قبل الطباعة.&lt;/p&gt;'"/>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_corr_period_pdf" model="ir.actions.report">
+        <field name="name">طباعة تقرير الصادرة والواردة (PDF)</field>
+        <field name="model">x_corr_report_wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sag_correspondence.report_corr_period_pdf</field>
+        <field name="binding_model_id" ref="model_x_corr_report_wizard"/>
+    </record>
+</odoo>
