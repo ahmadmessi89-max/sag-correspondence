@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_x_corr_entity_user,x_corr_entity_user,model_x_corr_entity,base.group_user,1,1,1,0
+access_x_corr_entity_admin,x_corr_entity_admin,model_x_corr_entity,group_corr_admin,1,1,1,1
+access_x_corr_category_user,x_corr_category_user,model_x_corr_category,base.group_user,1,0,0,0
+access_x_corr_category_admin,x_corr_category_admin,model_x_corr_category,group_corr_admin,1,1,1,1
+access_x_corr_book_user,x_corr_book_user,model_x_corr_book,base.group_user,1,1,1,0
+access_x_corr_book_admin,x_corr_book_admin,model_x_corr_book,group_corr_admin,1,1,1,1
+access_x_corr_report_wizard_user,x_corr_report_wizard_user,model_x_corr_report_wizard,base.group_user,1,1,1,1
